@@ -301,3 +301,15 @@ export const products: Product[] = [
 ];
 
 export const featuredProducts = products.filter((p) => p.featured);
+
+export function getProductSlug(product: Product): string {
+  return product.href.split("/").pop() as string;
+}
+
+export function getProductBySlug(slug: string): Product | undefined {
+  return products.find((p) => getProductSlug(p) === slug);
+}
+
+export function getProductsByCategory(categorySlug: string): Product[] {
+  return products.filter((p) => p.categorySlug === categorySlug);
+}

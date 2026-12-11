@@ -94,10 +94,19 @@ export default function GallerySection() {
       <div data-slide-active className="absolute inset-0">
         <Image
           src={slide.image}
+          alt=""
+          fill
+          sizes="25vw"
+          className="object-cover scale-110 blur-2xl opacity-60"
+          aria-hidden="true"
+        />
+        <Image
+          src={slide.image}
           alt={slide.name}
           fill
           sizes="100vw"
-          className="object-cover"
+          quality={90}
+          className="object-contain"
           priority
         />
         <div

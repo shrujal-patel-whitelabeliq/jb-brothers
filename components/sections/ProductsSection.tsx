@@ -74,15 +74,15 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             </svg>
           </span>
         </div>
-        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-bg-secondary)]">
+        <div className="relative aspect-square overflow-hidden bg-white">
           <Image
             src={product.image}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
+            quality={90}
+            className="object-contain group-hover:scale-105 transition-transform duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--base)]/40 via-transparent to-transparent" />
         </div>
       </div>
     </Link>

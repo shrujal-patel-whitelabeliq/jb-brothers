@@ -72,8 +72,9 @@ export default function IndustriesSection() {
                 <Image
                   src={industryImages[industry.icon]}
                   alt={industry.name}
-                  width={120}
-                  height={120}
+                  width={128}
+                  height={128}
+                  quality={90}
                   className="object-contain group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"
                 />
               </div>

@@ -43,7 +43,6 @@ export const navigation: NavItem[] = [
         children: [
           { label: "Vacuum Dryer", href: "/products/vacuum-dryer" },
           { label: "Continuous Conveyor Dryer", href: "/products/continuous-conveyor-dryer" },
-          { label: "Tray Dryer", href: "/products/tray-dryer" },
           { label: "Rotary Dryer", href: "/products/rotary-dryer" },
         ],
       },
