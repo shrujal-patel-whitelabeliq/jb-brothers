@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "@/lib/animations/gsap";
 import { navigation, type NavItem } from "@/data/navigation";
 
 function ProductsMegaMenu({ items, onClose }: { items: NavItem[]; onClose: () => void }) {
@@ -15,7 +17,7 @@ function ProductsMegaMenu({ items, onClose }: { items: NavItem[]; onClose: () =>
         className="mx-4 rounded-2xl border border-white/[0.12] bg-[rgba(28,28,28,0.97)] backdrop-blur-xl"
         style={{ backdropFilter: "blur(16px) saturate(140%)" }}
       >
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 p-8 text-white">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6 p-8 text-white">
           {items.map((category) => (
             <div key={category.label}>
               <Link
@@ -48,6 +50,139 @@ function ProductsMegaMenu({ items, onClose }: { items: NavItem[]; onClose: () =>
   );
 }
 
+const MOBILE_LINK_STYLE: React.CSSProperties = {
+  fontFamily: 'var(--font-display, "Archivo", sans-serif)',
+  fontSize: "clamp(2.5rem, 1rem + 6.2vw, 6rem)",
+  lineHeight: 1.02,
+  letterSpacing: "-0.02em",
+};
+
+function MobileNavGroup({
+  item,
+  isOpen,
+  onToggle,
+  onClose,
+}: {
+  item: NavItem;
+  isOpen: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const chevronRef = useRef<SVGSVGElement>(null);
+  const isFirstRun = useRef(true);
+
+  useGSAP(
+    () => {
+      const panel = panelRef.current;
+      const inner = innerRef.current;
+      const chevron = chevronRef.current;
+      if (!panel || !inner) return;
+
+      const groups = inner.querySelectorAll("[data-group]");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // On mount, jump straight to the resting state — no animation.
+      if (isFirstRun.current || reduced) {
+        isFirstRun.current = false;
+        gsap.set(panel, { height: isOpen ? "auto" : 0 });
+        gsap.set(groups, { opacity: isOpen ? 1 : 0, y: 0 });
+        gsap.set(chevron, { rotate: isOpen ? 180 : 0 });
+        return;
+      }
+
+      gsap.to(chevron, { rotate: isOpen ? 180 : 0, duration: 0.45, ease: "power2.out" });
+
+      if (isOpen) {
+        gsap.set(panel, { height: "auto" });
+        gsap.from(panel, { height: 0, duration: 0.55, ease: "power3.out" });
+        gsap.fromTo(
+          groups,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.45, stagger: 0.07, ease: "power2.out", delay: 0.1 }
+        );
+      } else {
+        gsap.to(groups, { opacity: 0, y: 8, duration: 0.2, ease: "power2.in" });
+        gsap.to(panel, { height: 0, duration: 0.45, ease: "power3.inOut", delay: 0.06 });
+      }
+    },
+    { dependencies: [isOpen] }
+  );
+
+  return (
+    <div>
+      <button
+        className="flex w-full items-center justify-between gap-4 py-[0.04em] text-left font-bold text-white hover:text-[#EFA831] transition-colors duration-300"
+        style={MOBILE_LINK_STYLE}
+        onClick={onToggle}
+        aria-expanded={isOpen}
+      >
+        <span className="overflow-hidden">{item.label}</span>
+        <svg
+          ref={chevronRef}
+          className="shrink-0 text-[#EFA831]"
+          width="0.55em"
+          height="0.55em"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 9l7 7 7-7" />
+        </svg>
+      </button>
+
+      <div ref={panelRef} style={{ overflow: "hidden", height: 0 }} inert={!isOpen || undefined}>
+        <div ref={innerRef} className="pl-1 pb-7 pt-3 grid gap-6">
+          <div data-group>
+            <Link
+              href={item.href}
+              className="inline-flex items-center gap-2 text-[0.9375rem] font-semibold !text-[#EFA831] hover:!text-white transition-colors"
+              onClick={onClose}
+            >
+              View all {item.label.toLowerCase()}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
+
+          {item.children?.map((category) => (
+            <div key={category.label} data-group>
+              <Link
+                href={category.href}
+                className="block mb-2 text-xs font-semibold tracking-[0.15em] uppercase !text-[#EFA831] hover:!text-white transition-colors"
+                onClick={onClose}
+              >
+                {category.label}
+              </Link>
+              {category.children && (
+                <ul className="space-y-1 pl-1 list-none p-0">
+                  {category.children.map((product) => (
+                    <li key={product.label}>
+                      <Link
+                        href={product.href}
+                        className="block py-1 text-[0.9375rem] !text-white/70 hover:!text-[#EFA831] transition-colors"
+                        onClick={onClose}
+                      >
+                        {product.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MobileMenu({
   isOpen,
   onClose,
@@ -59,7 +194,7 @@ function MobileMenu({
 
   return (
     <div
-      className="fixed inset-0 z-45 overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-45 overflow-y-auto overscroll-contain lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
@@ -79,60 +214,21 @@ function MobileMenu({
         <nav className="grid content-start">
           {navigation.map((item) =>
             item.children ? (
-              <div key={item.label}>
-                <button
-                  className="block w-full text-left overflow-hidden py-[0.04em] font-bold text-white hover:text-[#EFA831] transition-colors duration-300"
-                  style={{
-                    fontFamily: 'var(--font-display, "Archivo", sans-serif)',
-                    fontSize: "clamp(2.5rem, 1rem + 6.2vw, 6rem)",
-                    lineHeight: 1.02,
-                    letterSpacing: "-0.02em",
-                  }}
-                  onClick={() =>
-                    setExpandedItem(expandedItem === item.label ? null : item.label)
-                  }
-                  aria-expanded={expandedItem === item.label}
-                >
-                  {item.label}
-                </button>
-                {expandedItem === item.label && item.children && (
-                  <div className="pl-1 pb-6 pt-2 grid gap-5">
-                    {item.children.map((category) => (
-                      <div key={category.label}>
-                        <span className="text-xs font-semibold tracking-[0.15em] uppercase text-[#EFA831] block mb-2">
-                          {category.label}
-                        </span>
-                        {category.children && (
-                          <ul className="space-y-1 pl-1">
-                            {category.children.map((product) => (
-                              <li key={product.label}>
-                                <Link
-                                  href={product.href}
-                                  className="text-[0.9375rem] text-white/66 hover:text-[#EFA831] block py-1 transition-colors"
-                                  onClick={onClose}
-                                >
-                                  {product.label}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <MobileNavGroup
+                key={item.label}
+                item={item}
+                isOpen={expandedItem === item.label}
+                onToggle={() =>
+                  setExpandedItem(expandedItem === item.label ? null : item.label)
+                }
+                onClose={onClose}
+              />
             ) : (
               <Link
                 key={item.label}
                 href={item.href}
                 className="block overflow-hidden py-[0.04em] font-bold text-white hover:text-[#EFA831] transition-all duration-300 hover:pl-[0.2em]"
-                style={{
-                  fontFamily: 'var(--font-display, "Archivo", sans-serif)',
-                  fontSize: "clamp(2.5rem, 1rem + 6.2vw, 6rem)",
-                  lineHeight: 1.02,
-                  letterSpacing: "-0.02em",
-                }}
+                style={MOBILE_LINK_STYLE}
                 onClick={onClose}
               >
                 {item.label}
@@ -154,7 +250,7 @@ function MobileMenu({
           >
             j.b.brothers@hotmail.com
           </a>
-          <p className="ml-auto font-semibold text-white">
+          <p className="sm:ml-auto font-semibold text-white">
             <span className="font-normal text-white/60 mr-1.5">Ahmedabad, IN</span>
             Since 1945
           </p>
@@ -190,6 +286,17 @@ export default function Header() {
     return () => document.removeEventListener("keydown", handleEscape);
   }, []);
 
+  // The hamburger only exists below the desktop breakpoint, so close the overlay if the
+  // window grows past it (e.g. rotating a tablet or resizing a browser).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const close = (e: MediaQueryListEvent) => {
+      if (e.matches) setIsMobileMenuOpen(false);
+    };
+    mq.addEventListener("change", close);
+    return () => mq.removeEventListener("change", close);
+  }, []);
+
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -212,12 +319,8 @@ export default function Header() {
     megaMenuTimeout.current = setTimeout(() => setIsMegaMenuOpen(false), 200);
   }, []);
 
-  const navColorClass =
-    isCompact || isMobileMenuOpen ? "text-white" : "text-[#141414]";
-  const hoverColorClass =
-    isCompact || isMobileMenuOpen
-      ? "hover:text-[#EFA831]"
-      : "hover:text-white";
+  const navColorClass = "text-white";
+  const hoverColorClass = "hover:text-[#EFA831]";
 
   return (
     <>
@@ -241,8 +344,8 @@ export default function Header() {
         <div
           className="pointer-events-auto grid items-center mx-auto"
           style={{
-            gridTemplateColumns: "1fr auto 1fr",
-            maxWidth: isCompact ? "960px" : "1600px",
+            gridTemplateColumns: "auto 1fr auto",
+            maxWidth: isCompact ? "1060px" : "1600px",
             padding: isCompact ? "5px 16px 5px 16px" : "8px 0",
             gap: isCompact ? "12px" : "0",
             borderRadius: isCompact ? "20px" : "22px",
@@ -261,55 +364,31 @@ export default function Header() {
           {/* Logo: full logo on hero, icon-only on sticky */}
           <Link
             href="/"
-            className="block"
+            className="justify-self-start shrink-0"
             aria-label="JB Brothers — Home"
           >
-            {/* Full logo with text — shown on hero (non-compact) */}
             <Image
               src="/images/logo/logo_white.png"
               alt="JB Brothers"
-              width={600}
-              height={120}
-              className="object-contain"
-              style={{
-                height: isCompact ? "0px" : "40px",
-                width: "auto",
-                opacity: isCompact ? 0 : 1,
-                filter: isCompact || isMobileMenuOpen ? "none" : "brightness(0)",
-                transition:
-                  "height 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.4s ease",
-                position: isCompact ? "absolute" : "relative",
-                pointerEvents: isCompact ? "none" : "auto",
-              }}
+              width={937}
+              height={192}
               priority
-            />
-            {/* Icon only — shown on sticky compact nav */}
-            <Image
-              src="/images/logo/icon_white.png"
-              alt="JB Brothers"
-              width={320}
-              height={320}
-              className="object-contain"
               style={{
-                height: isCompact ? "30px" : "0px",
-                width: isCompact ? "30px" : "0px",
-                opacity: isCompact ? 1 : 0,
-                transition:
-                  "height 0.5s cubic-bezier(0.22, 1, 0.36, 1), width 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease",
-                position: isCompact ? "relative" : "absolute",
-                pointerEvents: isCompact ? "auto" : "none",
+                height: isCompact ? "28px" : "40px",
+                width: "auto",
+                transition: "height 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             />
           </Link>
 
           {/* Desktop nav links - centered */}
           <nav
-            className="hidden lg:flex items-center justify-center"
+            className="hidden lg:flex items-center justify-end"
             aria-label="Main navigation"
             style={{
               gap: isCompact
-                ? "clamp(16px, 2.2vw, 30px)"
-                : "clamp(28px, 3.4vw, 60px)",
+                ? "clamp(14px, 2.2vw, 30px)"
+                : "clamp(18px, calc(4.2vw - 18px), 60px)",
               transition: "gap 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
@@ -370,7 +449,7 @@ export default function Header() {
 
           {/* Menu button — round circle like MAD */}
           <button
-            className={`justify-self-end grid place-items-center p-0 bg-transparent cursor-pointer border-current ${hoverColorClass}`}
+            className={`col-start-3 justify-self-end grid lg:hidden place-items-center p-0 bg-transparent cursor-pointer border-current ${hoverColorClass}`}
             style={{
               width: isCompact ? "40px" : "60px",
               height: isCompact ? "40px" : "60px",

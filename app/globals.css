@@ -31,8 +31,8 @@
   --gutter: clamp(16px, 4vw, 40px);
   --space-section: clamp(5.5rem, 3rem + 7vw, 10rem);
 
-  --text-hero: clamp(3rem, 0.5rem + 8.3vw, 11.5rem);
-  --text-display: clamp(2.75rem, 1rem + 6.2vw, 7.5rem);
+  --text-hero: clamp(2.25rem, 0.8rem + 4.4vw, 4.375rem); /* max 70px */
+  --text-display: clamp(2.25rem, 1.2rem + 3.2vw, 4.375rem); /* ~65px at 1440, max 70px */
   --text-heading: clamp(1.75rem, 1.2rem + 2.5vw, 2.75rem);
   --text-subheading: clamp(1.25rem, 1rem + 1vw, 1.5rem);
 
@@ -60,11 +60,15 @@
   box-sizing: border-box;
 }
 
-h1,
-h2,
-h3,
-p {
-  margin: 0;
+/* Kept inside the base layer: an unlayered margin reset would beat every Tailwind
+   margin utility (mt-*, mb-*) on headings and paragraphs. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
 }
 
 html {
@@ -306,4 +310,12 @@ img {
 .cta-ghost.cta-light:hover,
 .cta-ghost.cta-light:focus-visible {
   color: var(--color-hero-ink);
+}
+
+/* Hero feature photo: on desktop it sits just left of the description block
+   (description is 32rem wide + gutter), so the two never collide at any width. */
+@media (min-width: 1024px) {
+  .hero-panel {
+    left: calc(100% - 560px - min(34vw, 460px) / 2);
+  }
 }

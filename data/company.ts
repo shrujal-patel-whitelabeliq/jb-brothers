@@ -14,6 +14,18 @@ export const company = {
     constructedArea: "18,500 sq ft",
     location: "Ahmedabad, Gujarat, India",
   },
+  // Adapted from the "MD's Desk" section of the live site. The live copy
+  // contains typos and names no one, so this needs the client's sign-off
+  // before launch, along with the MD's name, title and photo.
+  leadership: {
+    eyebrow: "MD's Desk",
+    heading: "A word from our promoter",
+    paragraphs: [
+      "The promoters have played a stellar role in the growth of JB Food Processing Machinery, establishing it among the leading specialists in the field.",
+      "The promoter has been integral to building the company's reputation in both domestic and overseas markets, with a vision of making it one of the finest specialists in food processing machinery.",
+      "He remains actively involved in developing the company across Indian and international markets, delivering high-quality engineering solutions to major corporate clients worldwide.",
+    ],
+  },
   founders: [
     { name: "Mr. Ramanlal K. Panchal", role: "Founder" },
     { name: "Mr. Bharat R. Panchal", role: "Partner", qualification: "B.E. Electrical" },

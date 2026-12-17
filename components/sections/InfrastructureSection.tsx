@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/animations/gsap";
 import Reveal from "@/components/animations/Reveal";
+import AnimatedHeading from "@/components/animations/AnimatedHeading";
 import StaggerReveal from "@/components/animations/StaggerReveal";
 
 const bars = [
@@ -91,7 +92,7 @@ export default function InfrastructureSection() {
               >
                 Our Process
               </p>
-              <h2
+              <AnimatedHeading
                 style={{
                   fontSize: "var(--text-display)",
                   lineHeight: 0.95,
@@ -101,7 +102,7 @@ export default function InfrastructureSection() {
                 }}
               >
                 Manufacturing Excellence
-              </h2>
+              </AnimatedHeading>
             </div>
             <div>
               <p
@@ -131,46 +132,72 @@ export default function InfrastructureSection() {
         {/* Gantt bars */}
         <Reveal>
           <div className="relative mt-14" ref={barsRef}>
-            {/* Grid lines */}
-            <div className="absolute inset-x-0 top-0 bottom-10 grid grid-cols-11 pointer-events-none" aria-hidden="true">
-              {Array.from({ length: 12 }).map((_, i) => (
-                <i key={i} className="border-l border-dashed border-white/[0.16] last:border-r" />
-              ))}
+            {/* Desktop: Gantt chart with grid lines */}
+            <div className="hidden sm:block">
+              <div className="relative">
+                <div className="absolute inset-x-0 top-0 bottom-10 grid grid-cols-11 pointer-events-none" aria-hidden="true">
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <i key={i} className="border-l border-dashed border-white/[0.16] last:border-r" />
+                  ))}
+                </div>
+                <div className="relative grid gap-[clamp(10px,1.2vw,16px)] py-[clamp(20px,2.4vw,36px)]">
+                  {bars.map((bar) => (
+                    <div
+                      key={bar.label}
+                      data-bar
+                      className="flex items-center overflow-hidden whitespace-nowrap origin-left"
+                      style={{
+                        width: `${bar.width}%`,
+                        marginLeft: `${bar.start}%`,
+                        height: "clamp(38px, 4.2vw, 58px)",
+                        paddingInline: "clamp(10px, 1.4vw, 22px)",
+                        background: bar.bg,
+                        color: "#1C1C1C",
+                        fontSize: "clamp(0.85rem, 0.5rem + 0.75vw, 1.1rem)",
+                        fontWeight: 600,
+                        letterSpacing: "-0.01em",
+                      }}
+                    >
+                      {bar.label}
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-11 h-10 items-center text-center" aria-hidden="true">
+                  {Array.from({ length: 11 }).map((_, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        fontFamily: "var(--font-mono, ui-monospace, monospace)",
+                        fontSize: "0.8rem",
+                        color: "rgba(255,255,255,0.32)",
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className="relative grid gap-[clamp(10px,1.2vw,16px)] py-[clamp(20px,2.4vw,36px)]">
+
+            {/* Mobile: stacked full-width bars */}
+            <div className="sm:hidden grid gap-3 py-6">
               {bars.map((bar) => (
                 <div
                   key={bar.label}
                   data-bar
-                  className="flex items-center overflow-hidden whitespace-nowrap origin-left max-sm:whitespace-normal"
+                  className="flex items-center origin-left"
                   style={{
-                    width: `${bar.width}%`,
-                    marginLeft: `${bar.start}%`,
-                    height: "clamp(38px, 4.2vw, 58px)",
-                    paddingInline: "clamp(10px, 1.4vw, 22px)",
+                    height: "48px",
+                    paddingInline: "16px",
                     background: bar.bg,
                     color: "#1C1C1C",
-                    fontSize: "clamp(0.85rem, 0.5rem + 0.75vw, 1.1rem)",
+                    fontSize: "0.9375rem",
                     fontWeight: 600,
                     letterSpacing: "-0.01em",
                   }}
                 >
                   {bar.label}
                 </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-11 h-10 items-center text-center" aria-hidden="true">
-              {Array.from({ length: 11 }).map((_, i) => (
-                <span
-                  key={i}
-                  style={{
-                    fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                    fontSize: "0.8rem",
-                    color: "rgba(255,255,255,0.32)",
-                  }}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
               ))}
             </div>
           </div>

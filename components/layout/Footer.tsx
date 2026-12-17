@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { company } from "@/data/company";
 import { productCategories } from "@/data/products";
+import FooterWordmark from "./FooterWordmark";
 
 export default function Footer() {
   return (
@@ -15,28 +16,10 @@ export default function Footer() {
       }}
     >
       <div className="mx-auto" style={{ padding: "0 clamp(16px, 4vw, 40px)" }}>
-        {/* Giant static wordmark — MAD-style viewport-filling text */}
-        <p
-          className="font-extrabold uppercase leading-[0.82] tracking-[-0.04em]"
-          style={{
-            fontSize: "clamp(6rem, 2rem + 22vw, 28rem)",
-            color: "#1C1C1C",
-            marginLeft: "-0.03em",
-          }}
-        >
-          JB
-        </p>
-
-        {/* Summary line, right-aligned */}
-        <p
-          className="text-right font-semibold tracking-[-0.03em]"
-          style={{
-            margin: "0 0 clamp(8px, 2vw, 20px)",
-            fontSize: "clamp(1rem, 0.8rem + 1.2vw, 2.1rem)",
-          }}
-        >
-          Precision-engineered food processing machinery since 1945.
-        </p>
+        {/* Giant centred wordmark + tagline (animated, see FooterWordmark) */}
+        <div style={{ marginBottom: "clamp(8px, 2vw, 20px)" }}>
+          <FooterWordmark tagline="Precision-engineered food processing machinery since 1945." />
+        </div>
 
         {/* Divider */}
         <div className="border-t border-[rgba(28,28,28,0.16)] my-8" />
@@ -44,7 +27,7 @@ export default function Footer() {
         {/* 4-column footer links */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
           {/* Company */}
-          <div>
+          <div data-foot-item>
             <h3
               className="font-semibold mb-4 text-[#1C1C1C]"
               style={{
@@ -93,7 +76,7 @@ export default function Footer() {
           </div>
 
           {/* Products */}
-          <div>
+          <div data-foot-item>
             <h3
               className="font-semibold mb-4"
               style={{
@@ -120,7 +103,7 @@ export default function Footer() {
           </div>
 
           {/* Location */}
-          <div>
+          <div data-foot-item>
             <h3
               className="font-semibold mb-4"
               style={{
@@ -138,7 +121,7 @@ export default function Footer() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div data-foot-item>
             <h3
               className="font-semibold mb-4"
               style={{
@@ -188,11 +171,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 pt-5 border-t border-[rgba(28,28,28,0.16)] flex flex-wrap items-center gap-x-[clamp(20px,3.4vw,56px)] gap-y-2.5 text-[0.9375rem]">
+        <div className="mt-10 pt-5 border-t border-[rgba(28,28,28,0.16)] flex flex-wrap items-center justify-between gap-x-[clamp(20px,3.4vw,56px)] gap-y-2.5 text-[0.9375rem]">
           <p className="text-[rgba(28,28,28,0.55)] text-[0.8rem]">
             &copy; 2024 JB Brothers. All rights reserved.
           </p>
-          <p className="ml-auto font-semibold text-[#1C1C1C]">
+          <p className="font-semibold text-[#1C1C1C]">
             <span className="font-normal text-[rgba(28,28,28,0.55)] mr-1.5">
               Ahmedabad, IN
             </span>

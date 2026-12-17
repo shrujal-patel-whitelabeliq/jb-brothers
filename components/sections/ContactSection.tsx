@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Reveal from "@/components/animations/Reveal";
+import AnimatedHeading from "@/components/animations/AnimatedHeading";
 import Button from "@/components/ui/Button";
 import { company } from "@/data/company";
 
@@ -50,7 +51,7 @@ export default function ContactSection() {
             >
               Get In Touch
             </p>
-            <h2
+            <AnimatedHeading
               style={{
                 fontSize: "var(--text-display)",
                 lineHeight: 0.95,
@@ -60,7 +61,7 @@ export default function ContactSection() {
               }}
             >
               Let&apos;s Talk
-            </h2>
+            </AnimatedHeading>
             <p
               className="mt-6 mb-10"
               style={{
@@ -106,13 +107,18 @@ export default function ContactSection() {
                 >
                   Phone
                 </span>
-                <a
-                  href={`tel:${company.contact.phone}`}
-                  className="text-white hover:text-[var(--color-hero)] transition-colors"
-                  style={{ fontSize: "1.0625rem" }}
-                >
-                  {company.contact.phone}
-                </a>
+                <div className="grid gap-1.5">
+                  {company.contact.phone.map((num) => (
+                    <a
+                      key={num}
+                      href={`tel:${num.replace(/\s/g, "")}`}
+                      className="text-white hover:text-[var(--color-hero)] transition-colors block"
+                      style={{ fontSize: "1.0625rem" }}
+                    >
+                      {num}
+                    </a>
+                  ))}
+                </div>
               </div>
               <div className="pt-4 border-t border-white/[0.14]">
                 <span

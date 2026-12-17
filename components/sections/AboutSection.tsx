@@ -68,14 +68,13 @@ export default function AboutSection() {
 
             <h2
               style={{
-                fontSize: "clamp(3.4rem, 1rem + 8.2vw, 9.5rem)",
+                fontSize: "var(--text-display)",
                 lineHeight: 0.9,
                 fontWeight: 700,
                 letterSpacing: "-0.045em",
               }}
             >
-              <span className="block text-right">JB</span>
-              <span className="block text-left">Brothers</span>
+              JB Brothers
             </h2>
           </Reveal>
 

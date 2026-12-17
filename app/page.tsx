@@ -5,22 +5,27 @@ import IndustriesSection from "@/components/sections/IndustriesSection";
 import InfrastructureSection from "@/components/sections/InfrastructureSection";
 import WhyChooseUsSection from "@/components/sections/WhyChooseUsSection";
 import ClientsSection from "@/components/sections/ClientsSection";
+import ProductSlider from "@/components/sections/ProductSlider";
 import GallerySection from "@/components/sections/GallerySection";
+import LeadershipSection from "@/components/sections/LeadershipSection";
 import ContactSection from "@/components/sections/ContactSection";
 import { company } from "@/data/company";
 
 export default function Home() {
   return (
     <>
-      <HeroSection />
-      <AboutSection />
-      <ProductsSection />
-      <IndustriesSection />
-      <InfrastructureSection />
-      <WhyChooseUsSection />
-      <ClientsSection />
-      <GallerySection />
-      <ContactSection />
+      {/* Sections alternate dark / light so the page reads black, white, black, white… */}
+      <HeroSection /> {/* dark */}
+      <ProductSlider /> {/* light */}
+      <AboutSection /> {/* dark */}
+      <LeadershipSection /> {/* light */}
+      <ProductsSection /> {/* dark */}
+      <IndustriesSection /> {/* light */}
+      <InfrastructureSection /> {/* dark */}
+      <WhyChooseUsSection /> {/* light */}
+      <GallerySection /> {/* dark */}
+      <ClientsSection /> {/* light */}
+      <ContactSection /> {/* dark — footer is light */}
 
       <script
         type="application/ld+json"

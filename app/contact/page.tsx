@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import ContactSection from "@/components/sections/ContactSection";
+import QuickContact from "@/components/sections/QuickContact";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -17,6 +18,8 @@ export default function Page() {
         description="Tell us what you need to process and our engineers will get back to you."
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
       />
+      {/* tones alternate: dark hero, light, dark */}
+      <QuickContact />
       <ContactSection />
     </>
   );
